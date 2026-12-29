@@ -7,12 +7,12 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://arinjoshi.vercel.app/ArinJoshiBackgroundImg.webp</image:loc>
-      <image:title>Arin Joshi - Software Engineer Portfolio Hero</image:title>
+      <image:loc>https://arinjoshi.vercel.app/work/share.jpg</image:loc>
+      <image:title>Arin Joshi - Software Engineer Portfolio</image:title>
       <image:caption>Arin Joshi - Software Engineer and React Developer based in Ahmedabad, India</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://arinjoshi.vercel.app/profile.webp</image:loc>
+      <image:loc>https://arinjoshi.vercel.app/work/arin.webp</image:loc>
       <image:title>Arin Joshi Profile Photo</image:title>
       <image:caption>Arin Kumar Joshi - Software Engineer</image:caption>
     </image:image>

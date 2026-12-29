@@ -1,40 +1,28 @@
-import { Experience, Project, Education, Certification, SkillGroup, Skill } from './types';
+import { Experience, Project, Education, Certification, SkillGroup } from './types';
 
 export const PERSONAL_INFO = {
   name: "Arin Joshi",
   role: "Software Development Engineer",
-  summary: "Software Development Engineer with 3+ years of production experience building high-scale distributed web applications, sub-100ms real-time systems, and craft-driven interfaces.",
-  headline: "Software Development Engineer",
-  subheadline: "Full-Stack Systems & Real-Time Specialist",
-  tagline: "Architecting high-scale distributed web applications, sub-100ms real-time systems, and craft-driven interfaces.",
+  summary: "Software engineer with 3+ years of production experience in React, TypeScript, Node.js and PHP/Laravel, building real-time platforms, marketplaces and self-built live products.",
   email: "thakararinjoshi@gmail.com",
   phone: "+91 8290279001",
   location: "Ahmedabad, Gujarat, India",
-  timezone: "Asia/Kolkata (IST)",
-  experienceYears: "3+",
-  availability: "Immediately Available for SDE Roles (Immediate Joiner)",
-  statusBadge: "Available Immediately • Ex-Aipxperts",
   bio: [
     "Software Development Engineer with 3+ years of production experience building high-concurrency, resilient web platforms using React.js, Next.js, TypeScript, Node.js, and distributed backend services.",
-    "Proven track record of scaling enterprise education platforms to 3,500+ schools, engineering real-time WebSocket state engines with sub-100ms latency across 8+ multiplayer games, and building proprietary products (Paassly, Laavo, GyaniAstro).",
+    "Proven track record of scaling enterprise education platforms to 3,500+ schools, keeping live WebSocket rounds under 150 ms at p95 across 8+ multiplayer games, and building proprietary products (Paassly, Laavo, GyaniAstro).",
     "Strong foundation in Data Structures & Algorithms, System Design, REST/WebSocket protocols, and performance profiling. Ended tenure at Aipxperts in September 2026 and currently actively interviewing for high-impact full-time SDE roles."
   ],
-  stats: [
-    { label: "Production Experience", value: "3+ Years", detail: "Ex-Aipxperts & NKB PlayTech" },
-    { label: "Schools Scaled", value: "3,500+", detail: "via Education Walkthrough SaaS" },
-    { label: "Real-time State Latency", value: "<100ms", detail: "8+ Multiplayer Game Engines" },
-    { label: "Proprietary Products", value: "3 Shipped", detail: "Paassly, Laavo & GyaniAstro" }
-  ],
   socials: {
-    github: "https://github.com/ArinJoshi07",
+    github: "https://github.com/Arin-joshi",
     linkedin: "https://www.linkedin.com/in/arin-joshi-7a1367200/",
+    instagram: "https://www.instagram.com/click_by_arin/",
+    youtube: "https://www.youtube.com/@ArinJoshi",
     leetcode: "https://leetcode.com/u/arinjoshi/",
     email: "mailto:thakararinjoshi@gmail.com",
     whatsapp: "https://wa.me/918290279001?text=Hi%20Arin,%20I%20reviewed%20your%20portfolio%20and%20products",
     phone: "tel:+918290279001",
     resume: "/ArinJoshi.pdf"
-  },
-  profileImage: "/profile.png"
+  }
 };
 
 export const EXPERIENCE: Experience[] = [
@@ -48,11 +36,11 @@ export const EXPERIENCE: Experience[] = [
     description: [
       "Engineered and scaled core production modules for Education Walkthrough (classroom observation & coaching software utilized by instructional leaders across 3,500+ schools).",
       "Maintained and enhanced mission-critical features for Legiit, a high-volume U.S. freelance service marketplace, migrating legacy monolithic pages into high-performance, modular React.js micro-frontends.",
-      "Optimized complex MySQL relational queries yielding a +40% query performance improvement and sub-second page loads on high-traffic reporting dashboards.",
+      "Optimized MySQL queries and refactored legacy modules, cutting page load times on high-traffic screens.",
       "Integrated 12+ third-party APIs (payment gateways, authentication providers, and AI endpoints) into resilient, fault-tolerant backend workflows."
     ],
     skills: ["React.js", "Next.js", "TypeScript", "Node.js", "MySQL", "REST APIs", "Micro-frontends", "Performance Profiling"],
-    metrics: ["3,500+ Schools", "40% Query Speedup", "12+ Enterprise APIs"],
+    metrics: ["3,500+ schools", "10+ legacy pages moved to React"],
     website: "https://aipxperts.com/"
   },
   {
@@ -63,13 +51,13 @@ export const EXPERIENCE: Experience[] = [
     location: "Jaipur, Rajasthan",
     type: "Full-time • High-Concurrency Gaming Platform",
     description: [
-      "Built and maintained a production-scale real-time gaming platform with 8+ interactive games handling high-concurrency active sessions using React.js, Node.js, TypeScript, Java, MongoDB, and Supabase.",
-      "Engineered real-time WebSocket state synchronization pipelines with sub-100ms response times for dynamic betting systems, multiplayer state broadcast, and instant cashouts.",
-      "Optimized frontend rendering bottlenecks using React.memo, useCallback, code-splitting, and memoized virtualized lists to achieve consistent 60fps interaction during peak traffic.",
+      "Built and maintained a production gaming platform of 8+ real-time games using React.js, TypeScript, Node.js, MongoDB, and Supabase.",
+      "Kept round updates under 150 ms at p95 for 1,000+ concurrent players per room with event-driven WebSocket state and tuned server broadcasts.",
+      "Cut unnecessary re-renders by about 40% with React.memo, useCallback, and code splitting, keeping play smooth under load.",
       "Collaborated in Agile/Scrum sprints via Jira, driving sprint retrospectives, automated testing, and CI/CD deployment automation."
     ],
     skills: ["React.js", "WebSockets", "Socket.io", "TypeScript", "Java", "Node.js", "MongoDB", "Supabase", "State Sync"],
-    metrics: ["8+ Live Games", "<100ms Real-time Latency", "60 FPS Renders"],
+    metrics: ["8+ live games", "1,000+ players per room", "<150 ms p95"],
     website: "https://nkbplaytech.com/"
   },
   {
@@ -85,7 +73,7 @@ export const EXPERIENCE: Experience[] = [
       "Participated in senior code reviews, Git branching strategies, and CI/CD automated test validation."
     ],
     skills: ["React.js", "JavaScript (ES6+)", "CSS Grid", "Responsive Design", "Git", "Clean Architecture"],
-    metrics: ["10+ Reusable UI Systems", "100% Cross-Browser Parity"],
+    metrics: ["10+ reusable components"],
     website: "https://celebaltech.com/"
   }
 ];
@@ -96,22 +84,22 @@ export const PROJECTS: Project[] = [
     title: "Paassly",
     tagline: "Hyperlocal Street Commerce & Local Vendor Discovery Platform",
     category: "Enterprise & Platform",
-    imageUrl: "/projects/paassly-v2.png",
+    imageUrl: "/work/paassly.webp",
     logoUrl: "/logos/paassly-logo.png",
     liveUrl: "https://paassly.vercel.app",
     featured: true,
     metrics: [
-      { label: "Product Focus", value: "Hyperlocal Commerce" },
-      { label: "Routing Latency", value: "<50ms Fast" },
-      { label: "App Installs", value: "Zero (PWA)" }
+      { label: "Search", value: "PostGIS radius" },
+      { label: "Directions", value: "OSRM walking" },
+      { label: "Install", value: "None, runs in the browser" }
     ],
     problem: "Millions of street vendors, food stalls, chai kiosks, and hyper-local micro-services across India remain invisible on conventional map applications, making them difficult to discover.",
     solution: "Engineered Paassly: a mobile-optimized progressive web app providing live geolocation vendor discovery, dynamic directional routing, and instant vendor exploration without any native app download.",
-    architecture: ["Next.js", "React 19", "TypeScript", "Geolocation API", "Tailwind CSS", "Vercel Edge"],
+    architecture: ["Next.js", "TypeScript", "Supabase", "PostgreSQL + PostGIS", "MapLibre", "OpenStreetMap", "OSRM", "Redis", "Razorpay"],
     description: [
-      "Built and launched Paassly: an all-in-one hyperlocal discovery engine for street merchants, chai stalls, and local services across India.",
-      "Engineered live geolocation tracking with browser GPS integration and automated nearby vendor radius filtering.",
-      "Designed an app-like mobile experience with sub-second page transitions, fast search indexing, and instant directions."
+      "Built a hyperlocal marketplace where street vendors go live on a map and nearby buyers see who is open in real time, then get walking directions.",
+      "Shipped geospatial discovery on Postgres and PostGIS with a clamped search radius, geohash caching, and Redis rate limits.",
+      "Built vendor Premium end to end: Razorpay checkout, signed webhooks, entitlement ledger, PDF invoices, and timed map Boost."
     ]
   },
   {
@@ -121,14 +109,13 @@ export const PROJECTS: Project[] = [
     category: "Enterprise & Platform",
     imageUrl: "/projects/laavo-v2.png",
     logoUrl: "/logos/laavo-logo.png",
-    liveUrl: "https://laavo.vercel.app",
     featured: true,
     metrics: [
       { label: "Onboarding", value: "Instant Scan" },
-      { label: "Friction", value: "Zero App Download" },
-      { label: "Retention Impact", value: "3x Repeat Visits" }
+      { label: "Install", value: "None" },
+      { label: "Rewards", value: "Approved at the counter" }
     ],
-    problem: "Local merchants and cafes suffer from high customer acquisition costs and lose 80%+ of walk-ins because traditional loyalty schemes demand intrusive app downloads.",
+    problem: "Local shops and cafes lose walk-in regulars because loyalty schemes ask people to carry a paper card or download an app.",
     solution: "Developed Laavo: a frictionless QR loyalty platform where customers simply scan at the counter to instantly join loyalty programs, track digital stamp cards in their browser, and redeem rewards.",
     architecture: ["Next.js", "TypeScript", "QR Matrix Engine", "Tailwind CSS", "Vercel Serverless"],
     description: [
@@ -142,7 +129,7 @@ export const PROJECTS: Project[] = [
     title: "GyaniAstro",
     tagline: "Computational Vedic Astrology & Algorithmic Numerology Platform",
     category: "Enterprise & Platform",
-    imageUrl: "/projects/gyaniastro-v2.png",
+    imageUrl: "/work/gyani.webp",
     logoUrl: "/logos/gyaniastro-logo.png",
     liveUrl: "https://gyaniastro.arinstechnology.in",
     featured: true,
@@ -153,7 +140,7 @@ export const PROJECTS: Project[] = [
     ],
     problem: "Most astrological web tools rely on static cached tables, inaccurate mathematical coordinate conversions, or cluttered ad-heavy interfaces with poor performance.",
     solution: "Engineered GyaniAstro under Arin's Technology: a modern algorithmic Vedic calculation engine that computes planetary degrees in real-time, generates printable Janam Kundali charts, and runs 36-guna marriage matching algorithms.",
-    architecture: ["React.js", "Node.js", "Mathematical Ephemeris", "REST APIs", "Tailwind CSS"],
+    architecture: ["Next.js", "React 19", "Supabase", "astronomy-engine", "Razorpay", "Gemini / Groq / OpenRouter", "Tailwind CSS"],
     description: [
       "Engineered high-accuracy Vedic astrology suite featuring automated Janam Kundali generation, Hindu Panchang, Shubh Muhurat, and complete Numerology calculations.",
       "Built the 36-guna Kundali Milan algorithmic engine with automated Ashtakoot matching and comprehensive dosha analysis.",
@@ -171,15 +158,15 @@ export const PROJECTS: Project[] = [
     metrics: [
       { label: "Schools Using Platform", value: "3,500+" },
       { label: "User Feedback Loop", value: "Real-time" },
-      { label: "Dashboard Latency", value: "<1.2s" }
+      { label: "Stack", value: "Node.js + Handlebars" }
     ],
     problem: "K-12 school districts and instructional coaches relied on disparate paper rubrics and slow review cycles, delaying actionable teacher feedback by weeks.",
     solution: "Architected a unified digital walkthrough system with customizable observation rubrics, instant feedback push notifications, and automated longitudinal performance analytics.",
-    architecture: ["React.js", "TypeScript", "Node.js", "MySQL", "REST APIs", "Tailwind CSS"],
+    architecture: ["Node.js", "Handlebars", "REST APIs", "MySQL"],
     description: [
       "Engineered core modules for Education Walkthrough, empowering instructional leaders in 3,500+ schools with seamless classroom observations.",
       "Built customizable evaluation rubric engines and automated PDF reporting pipelines for district administrative reviews.",
-      "Optimized data querying across thousands of school records, reducing heavy metric reporting load times by 40%."
+      "Optimized queries across school records to shorten load times on heavy reports."
     ]
   },
   {
@@ -197,7 +184,7 @@ export const PROJECTS: Project[] = [
     ],
     problem: "Legacy monolithic frontend pages caused sluggish interaction times, high bounce rates in seller checkout flows, and cumbersome maintenance.",
     solution: "Led component modularization into high-performance React functional architectures with lazy loading, unified design tokens, and robust error boundaries.",
-    architecture: ["React.js", "TypeScript", "Node.js", "MySQL", "Stripe API", "Micro-components"],
+    architecture: ["PHP", "Laravel", "React.js", "MySQL"],
     description: [
       "Engineered seller–buyer engagement, checkout, and profile management workflows for a major U.S. freelance marketplace.",
       "Refactored legacy monolith rendering into reusable, typed React components with enhanced responsive mobile UX.",
@@ -212,37 +199,36 @@ export const PROJECTS: Project[] = [
     imageUrl: "/projects/coinflip.webp",
     featured: true,
     metrics: [
-      { label: "State Sync Latency", value: "<100ms" },
-      { label: "Active Game Modes", value: "8+ Engines" },
-      { label: "Frame Rate", value: "60 FPS Locked" }
+      { label: "Round updates (p95)", value: "<150 ms" },
+      { label: "Live games", value: "8+" },
+      { label: "Players per room", value: "1,000+" }
     ],
-    problem: "Real-time wagering and multiplier games required guaranteed sub-100ms state synchronization to prevent desynchronization between player clicks and backend results.",
+    problem: "In live multiplier games every player has to see the same round at the same time, or a cashout click can disagree with the server.",
     solution: "Engineered a persistent WebSocket communication layer with client-side optimistic UI updates, automated reconnect queues, and mathematical multiplier state trees.",
     architecture: ["React.js", "TypeScript", "WebSockets", "Socket.io", "Node.js", "MongoDB", "Tailwind CSS"],
     description: [
       "Built CoinFlip: real-time multiplayer coin betting game featuring Multiply Mode & Instant Cashout modes.",
       "Developed More or Less: predictive algorithmic number game with instant probability calculation and dynamic animation feedback.",
-      "Engineered Triple Game: fast-paced tile matching game with continuous multiplier score logic and sub-100ms win/loss resolution."
+      "Engineered Triple Game: fast-paced tile matching game with continuous multiplier score logic and server-resolved results."
     ]
   },
   {
     id: "proj-jsx-to-tsx",
-    title: "JSX to TSX AST Converter",
-    tagline: "Developer Productivity Tool for Instant TypeScript Migrations",
+    title: "HTML to JSX / TSX Converter",
+    tagline: "Paste HTML, get a clean React component",
     category: "Dev Tools & Products",
-    imageUrl: "/projects/jsx-to-tsx.webp",
+    imageUrl: "/work/jsx.webp",
     liveUrl: "https://arinjsxconverter.netlify.app/",
     metrics: [
-      { label: "Transformation", value: "AST Parsing" },
-      { label: "Client Latency", value: "Zero-Server" }
+      { label: "Input", value: "HTML" },
+      { label: "Output", value: "JSX or TSX" }
     ],
-    problem: "Manually adding TypeScript types, interfaces, and prop definitions to large legacy JSX component trees is slow and error-prone.",
-    solution: "Built a browser-based syntax tree conversion utility that automatically infers component props and outputs clean, strongly typed TSX.",
-    architecture: ["React.js", "TypeScript", "Babel Parser / AST", "Tailwind CSS"],
+    problem: "Turning HTML snippets into React by hand means fixing class names, inline styles, and unclosed tags one at a time.",
+    solution: "Built a browser tool that converts HTML to JSX or TSX side by side, with an option to wrap the result in a component.",
+    architecture: ["React.js", "TypeScript", "Tailwind CSS"],
     description: [
-      "High-speed developer utility tool to convert raw JSX code to type-safe TSX format in real-time.",
-      "Automatic prop-type deduction and interface generation with copy-to-clipboard functionality.",
-      "100% client-side privacy-first execution with zero server transmission."
+      "Live conversion from HTML to JSX or TSX with copy and download.",
+      "Handles class names, inline styles, and self-closing tags."
     ]
   },
   {
@@ -250,7 +236,7 @@ export const PROJECTS: Project[] = [
     title: "Spine 2D Animation Viewer",
     tagline: "High-Performance WebGL Spine Skeletal Animation Previewer",
     category: "Dev Tools & Products",
-    imageUrl: "/projects/spine-viewer.webp",
+    imageUrl: "/work/spine.webp",
     liveUrl: "https://spine-viewer-arin.netlify.app/",
     metrics: [
       { label: "Renderer", value: "WebGL / Canvas" },
@@ -271,13 +257,12 @@ export const PROJECTS: Project[] = [
     tagline: "Real-Time ATS-Optimized Technical Resume Generator",
     category: "Dev Tools & Products",
     imageUrl: "/projects/resume-maker.webp",
-    liveUrl: "https://arinresumemaker.netlify.app/",
     metrics: [
-      { label: "Export Format", value: "Clean PDF" },
-      { label: "ATS Pass Rate", value: "98%+" }
+      { label: "Export", value: "PDF" },
+      { label: "Preview", value: "Live" }
     ],
     problem: "Engineering resumes frequently get rejected by ATS parsers due to non-standard columns, floating text boxes, and unreadable formats.",
-    solution: "Engineered an interactive builder enforcing single-column ATS typography, structured technical bullet points, and live PDF rendering.",
+    solution: "Built an interactive editor with ATS-friendly layouts, structured bullet points, and a live PDF preview.",
     architecture: ["React.js", "TypeScript", "Tailwind CSS", "PDF Generation Engine"],
     description: [
       "Interactive resume builder featuring recruiter-approved, ATS-compliant single and dual-column layouts.",
@@ -290,11 +275,10 @@ export const PROJECTS: Project[] = [
     title: "Kotibox Global Tech Corporate Portal",
     tagline: "High-Performance Corporate Web Platform with Dynamic CMS",
     category: "Web & Apps",
-    imageUrl: "/projects/company-website.webp",
+    imageUrl: "/work/kotibox.webp",
     liveUrl: "https://kotiboxglobaltech.com/",
     metrics: [
-      { label: "Stack", value: "MERN Stack" },
-      { label: "SEO Score", value: "100 / 100" }
+      { label: "Stack", value: "MERN" }
     ],
     problem: "Corporate agency required a high-converting digital presence capable of showcasing service portfolios and handling inbound lead capture.",
     solution: "Built a modern MERN stack portal with dynamic routing, structured JSON-LD SEO, and cloud deployment on high-availability infrastructure.",
@@ -302,7 +286,7 @@ export const PROJECTS: Project[] = [
     description: [
       "Fully responsive corporate enterprise website engineered on modern JavaScript architecture.",
       "SEO-optimized structure with dynamic routing and high-performance server communication.",
-      "Deployed on resilient cloud infrastructure delivering 99.9% uptime and fast global asset delivery."
+      "Deployed on cloud infrastructure with structured data for search."
     ]
   },
   {
@@ -310,10 +294,10 @@ export const PROJECTS: Project[] = [
     title: "QR Matrix Generator",
     tagline: "Client-Side Custom QR Code Engine with Instant Vector Export",
     category: "Dev Tools & Products",
-    imageUrl: "/projects/qr-generator.webp",
+    imageUrl: "/work/qr.webp",
     liveUrl: "https://arin-qr.netlify.app/",
     metrics: [
-      { label: "Render Time", value: "<15ms" },
+      { label: "Input", value: "Any URL" },
       { label: "Format", value: "SVG & PNG" }
     ],
     problem: "Most online QR generators require signups, show intrusive advertisements, or throttle image resolutions.",
@@ -337,6 +321,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       { name: "JavaScript (ES6+)", level: "Mastered", context: "Async, Event Loop, Closures" },
       { name: "Tailwind CSS (v3 / v4)", level: "Mastered", context: "Custom Themes, Fluid Layouts" },
       { name: "Framer Motion", level: "Advanced", context: "Spring Physics, Gesture UI" },
+      { name: "Redux Toolkit" },
       { name: "HTML5 / Semantic Web", level: "Mastered", context: "WCAG 2.1 AA Accessibility" }
     ]
   },
@@ -345,10 +330,11 @@ export const SKILL_GROUPS: SkillGroup[] = [
     description: "Designing low-latency APIs, event-driven architectures, and high-concurrency socket pipelines.",
     skills: [
       { name: "Node.js & Express", level: "Production Specialist", context: "RESTful Services, Event Loop, Microservices" },
-      { name: "WebSockets & Socket.io", level: "Production Specialist", context: "Sub-100ms Multiplayer State Sync" },
+      { name: "WebSockets & Socket.io", level: "Production Specialist", context: "Live multiplayer state, 1,000+ players per room" },
       { name: "Webhooks & Event Streams", level: "Advanced", context: "Event-Driven Ingestion, Signature Verification" },
       { name: "Python", level: "Advanced", context: "FastAPI, Flask, Async Data Processing" },
       { name: "Java", level: "Proficient", context: "Core Java, OOP, Multi-threading, Algorithms" },
+      { name: "GraphQL" },
       { name: "PHP & Laravel", level: "Proficient", context: "MVC Architecture, Eloquent ORM, REST APIs" }
     ]
   },
@@ -371,7 +357,10 @@ export const SKILL_GROUPS: SkillGroup[] = [
       { name: "PostgreSQL", level: "Advanced", context: "ACID Transactions, Relational Modeling & Indexing" },
       { name: "Supabase", level: "Production Specialist", context: "Realtime Subscriptions, Postgres Auth & Row-Level Security" },
       { name: "MongoDB", level: "Advanced", context: "Aggregation Pipelines & Gaming Session Logs" },
-      { name: "MySQL / Relational DBMS", level: "Production Specialist", context: "+40% Query Optimization at Aipxperts" },
+      { name: "MySQL / Relational DBMS", level: "Production Specialist", context: "Query optimization at Aipxperts" },
+      { name: "Redis" },
+      { name: "Firebase" },
+      { name: "Docker" },
       { name: "AWS (Amazon Web Services)", level: "Competent", context: "EC2, S3, Lambda, CloudFront & Resilient Deployments" }
     ]
   },
@@ -424,32 +413,4 @@ export const CERTIFICATIONS: Certification[] = [
   { id: "cert-java", name: "Java Programming (Basic)", issuer: "HackerRank", year: "2023" },
   { id: "cert-cpp", name: "Introduction to C++ & Algorithms", issuer: "Coding Ninjas", year: "2022" },
   { id: "cert-tishitu", name: "Advanced Computational and Technical Skills", issuer: "Tishitu Research Center", year: "2022" }
-];
-
-export const SKILLS: Skill[] = [
-  { name: "React.js", category: "Frontend" },
-  { name: "Next.js", category: "Frontend" },
-  { name: "TypeScript", category: "Core" },
-  { name: "JavaScript", category: "Core" },
-  { name: "Node.js", category: "Backend" },
-  { name: "Python", category: "Backend" },
-  { name: "Java", category: "Core" },
-  { name: "PHP & Laravel", category: "Backend" },
-  { name: "WebSockets & Socket.io", category: "Backend" },
-  { name: "Webhooks", category: "Backend" },
-  { name: "Claude (Anthropic)", category: "AI & Tools" },
-  { name: "Cursor IDE", category: "AI & Tools" },
-  { name: "Google Antigravity", category: "AI & Tools" },
-  { name: "Google AI Studio", category: "AI & Tools" },
-  { name: "GitHub Copilot", category: "AI & Tools" },
-  { name: "LLMs & Model Tuning", category: "AI & Tools" },
-  { name: "PostgreSQL", category: "Database" },
-  { name: "Supabase", category: "Database" },
-  { name: "MongoDB", category: "Database" },
-  { name: "MySQL", category: "Database" },
-  { name: "AWS Cloud", category: "Cloud" },
-  { name: "Data Structures & Algorithms", category: "Core" },
-  { name: "System Design", category: "Architecture" },
-  { name: "Tailwind CSS", category: "Frontend" },
-  { name: "Framer Motion", category: "Frontend" }
 ];

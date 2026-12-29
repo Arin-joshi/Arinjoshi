@@ -1,17 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/plus-jakarta-sans/latin-400.css";
-import "@fontsource/plus-jakarta-sans/latin-500.css";
-import "@fontsource/plus-jakarta-sans/latin-600.css";
-import "@fontsource/plus-jakarta-sans/latin-700.css";
-import "@fontsource/jetbrains-mono/latin-400.css";
-import "@fontsource/jetbrains-mono/latin-500.css";
+import "@fontsource-variable/anybody/standard.css";
+import "@fontsource-variable/mona-sans/wght.css";
 import "./globals.css";
+import { PageArrival } from "@/components/site/PageLink";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://arinjoshi.dev"),
+  metadataBase: new URL("https://arinjoshi.vercel.app"),
   title: "Arin Joshi — Software Engineer",
   description:
-    "Software Development Engineer with 3+ years of production experience building high-scale web platforms (Education Walkthrough: 3,500+ schools, Legiit freelance marketplace, real-time gaming engines with <100ms latency).",
+    "Software engineer in Ahmedabad with 3+ years in React, TypeScript, Node.js and Laravel. Built Paassly, Laavo and Gyani Astro, and live multiplayer games with 1,000+ players in a room.",
   keywords: [
     "Arin Joshi",
     "Software Development Engineer",
@@ -25,7 +22,7 @@ export const metadata: Metadata = {
     "Ahmedabad",
     "Portfolio"
   ],
-  authors: [{ name: "Arin Joshi", url: "https://github.com/ArinJoshi07" }],
+  authors: [{ name: "Arin Joshi", url: "https://github.com/Arin-joshi" }],
   creator: "Arin Joshi",
   icons: {
     icon: [
@@ -35,16 +32,16 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Arin Joshi — Software Development Engineer",
-    description: "Architecting high-scale distributed web applications, sub-100ms real-time systems, and craft-driven interfaces.",
-    url: "https://arinjoshi.dev",
+    title: "Arin Joshi — Software Engineer",
+    description: "A portfolio told as one coin flip, slowed down to 100 milliseconds.",
+    url: "https://arinjoshi.vercel.app",
     siteName: "Arin Joshi Portfolio",
     images: [
       {
-        url: "/profile.png",
-        width: 1024,
-        height: 1024,
-        alt: "Arin Joshi - Software Development Engineer",
+        url: "/work/share.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Arin Joshi in wide lettering behind a gold and silver coin in mid-air",
       },
     ],
     locale: "en_US",
@@ -53,10 +50,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
-  ],
+  themeColor: "#23050a",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -67,15 +61,11 @@ const jsonLd = {
   "@type": "Person",
   name: "Arin Joshi",
   jobTitle: "Software Development Engineer",
-  url: "https://arinjoshi.dev",
+  url: "https://arinjoshi.vercel.app",
   sameAs: [
-    "https://github.com/ArinJoshi07",
+    "https://github.com/Arin-joshi",
     "https://www.linkedin.com/in/arin-joshi-7a1367200/"
   ],
-  worksFor: {
-    "@type": "Organization",
-    name: "Aipxperts"
-  },
   address: {
     "@type": "PostalAddress",
     addressLocality: "Ahmedabad",
@@ -104,7 +94,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
@@ -113,16 +103,6 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              try {
-                const storedTheme = localStorage.getItem('theme');
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
-                  document.documentElement.classList.add('dark');
-                } else if (storedTheme === 'light') {
-                  document.documentElement.classList.remove('dark');
-                }
-              } catch (_) {}
-
               // Permanently purge any lingering Service Workers or CacheStorage
               if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
                 navigator.serviceWorker.getRegistrations().then(function(regs) {
@@ -138,10 +118,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body
-        suppressHydrationWarning
-        className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 antialiased"
-      >
+      <body suppressHydrationWarning>
+        <PageArrival />
         {children}
       </body>
     </html>

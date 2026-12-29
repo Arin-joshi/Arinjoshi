@@ -50,12 +50,7 @@ export interface SkillGroup {
   description: string;
   skills: {
     name: string;
-    level: string; // e.g. "Production Mastered", "Advanced"
+    level?: string; // e.g. "Production Mastered", "Advanced"
     context?: string; // e.g. "Education Walkthrough, Legiit"
   }[];
-}
-
-export interface Skill {
-  name: string;
-  category: 'Frontend' | 'Backend' | 'Database' | 'Core' | 'Architecture' | 'AI & Tools' | 'Cloud';
 }
