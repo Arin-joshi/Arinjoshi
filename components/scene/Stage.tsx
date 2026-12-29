@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { preload } from "react-dom";
 import gsap from "gsap";
 import { CHAPTER_EVENT, FALLBACK_EVENT, READY_EVENT, stage, type ChapterChange } from "@/lib/stage";
+import { trackLoading } from "@/lib/loading";
 import { land, ring } from "@/lib/sound";
+import { covered } from "../site/Loader";
 import type { Engine } from "./engine";
+import { rehearse } from "./rehearse";
 import { VENDORS, metresTo } from "./vendors";
 
 const OVER_CONTENT = new Set(["work", "skills", "contact"]);
@@ -20,8 +24,9 @@ export default function Stage() {
     host.current!.append(el);
     let engine: Engine | null = null;
     let gone = false;
-    let width = innerWidth;
+    let size = "";
     let observer: ResizeObserver | null = null;
+    const loading = trackLoading();
 
     const tick = (_: number, delta: number) => {
       if (document.hidden || !engine) return;
@@ -30,13 +35,14 @@ export default function Stage() {
       engine.frame(Number(document.timeline.currentTime ?? performance.now()) / 1000, Math.min(delta / 1000, 0.05));
     };
     const onResize = () => {
-      // Mobile address bars change the height constantly; only a new width matters there.
-      if (innerWidth === width && matchMedia("(pointer: coarse)").matches) {
-        engine?.measure();
-        return;
-      }
-      width = innerWidth;
-      engine?.resize();
+      if (!engine) return;
+      // In some phone browsers the address bar slides over the page and the canvas keeps its size.
+      // In others the page itself is resized, and then the scene has to follow.
+      const { clientWidth, clientHeight } = el;
+      const next = `${clientWidth} ${clientHeight}`;
+      if (next === size) return engine.measure();
+      size = next;
+      engine.resize();
     };
     const onPointer = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -90,26 +96,38 @@ export default function Stage() {
 
     (async () => {
       let made: typeof engine = null;
+      // Lets the rest of the page start listening first: without WebGL the answer comes at once.
+      await Promise.resolve();
+      if (gone) return;
       try {
         // Checked on a spare canvas, because a failed attempt would spoil the real one.
         const probe = document.createElement("canvas").getContext("webgl2");
         if (!probe) throw new Error("WebGL 2 is unavailable");
+        if (covered()) rehearse(probe);
         probe.getExtension("WEBGL_lose_context")?.loseContext();
+        // Fetched next to the code instead of after it, which saves a slow connection two round trips.
+        preload("/work/studio.bin", { as: "fetch", crossOrigin: "anonymous" });
+        preload("/work/portrait.webp", { as: "image", crossOrigin: "anonymous" });
         const [{ createEngine }] = await Promise.all([
-          import("./engine"),
+          loading.step(0.35, import("./engine")),
           // The coin and card are lettered in these fonts.
           document.fonts.load('900 64px "Anybody Variable"', "AJ100"),
           document.fonts.load('600 64px "Mona Sans Variable"', "Mesha"),
         ]);
         if (gone) return;
-        made = await createEngine(el);
-        await made.prepare();
+        made = await loading.step(0.1, createEngine(el));
+        await loading.step(0.08, made.prepare());
+        // Behind the loading screen the other models can be finished as well, at full speed.
+        if (covered()) await loading.step(0.08, made.prepareRest(true));
+        await loading.finish();
         if (gone) return made.dispose();
         engine = made;
         // Catches a rotation or resize that happened during loading.
         engine.resize();
+        engine.enter(covered() ? 0.45 : 0);
       } catch {
         made?.dispose();
+        loading.stop();
         if (gone) return;
         document.documentElement.dataset.gl = "off";
         dispatchEvent(new Event(FALLBACK_EVENT));
@@ -120,7 +138,7 @@ export default function Stage() {
       gsap.ticker.add(tick);
       document.documentElement.dataset.gl = "on";
       dispatchEvent(new Event(READY_EVENT));
-      void engine.prepareRest();
+      void engine.prepareRest(false);
     })();
 
     addEventListener("resize", onResize);
@@ -132,6 +150,7 @@ export default function Stage() {
     addEventListener("pointercancel", onUp);
     return () => {
       gone = true;
+      loading.stop();
       gsap.ticker.remove(tick);
       observer?.disconnect();
       removeEventListener("resize", onResize);

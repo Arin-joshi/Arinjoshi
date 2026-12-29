@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/anybody/standard.css";
 import "@fontsource-variable/mona-sans/wght.css";
 import "./globals.css";
+import Loader from "@/components/site/Loader";
 import { PageArrival } from "@/components/site/PageLink";
 
 export const metadata: Metadata = {
@@ -59,6 +60,8 @@ export const viewport: Viewport = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  // The same id as on the About page, so search engines see one person and not two.
+  "@id": "https://arinjoshi.vercel.app/#person",
   name: "Arin Joshi",
   jobTitle: "Software Development Engineer",
   url: "https://arinjoshi.vercel.app",
@@ -119,6 +122,7 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
+        <Loader />
         <PageArrival />
         {children}
       </body>

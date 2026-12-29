@@ -100,7 +100,7 @@ export default function Contact() {
         <SocialCoins />
       </div>
       <footer className="foot">
-        <p>© 2026 Arin Joshi</p>
+        <p>© 2027 Arin Joshi</p>
         <PageLink href="/about-arin-joshi">Full profile</PageLink>
         <PageLink href="/resume">Resume</PageLink>
       </footer>

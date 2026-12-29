@@ -1,3 +1,4 @@
+import CoinWait from "../site/CoinWait";
 import PageLink from "../site/PageLink";
 import { SocialGlyphs } from "../site/Socials";
 import Chapter from "./Chapter";
@@ -15,6 +16,7 @@ export default function Intro() {
       }
     >
       <div className="intro-copy" data-leave>
+        <CoinWait />
         <p className="lead">
           A tenth of a second. That&apos;s how long software has before you notice the wait. I&apos;m a software engineer in
           Ahmedabad, and I build for that limit. I&apos;m open to full-time roles and can start right away.

@@ -1,6 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import { chapter, type ChapterId } from "@/lib/chapters";
 
+/** The colour letters fall into: 46% ink, the rest background. Both are six-digit hex colours. */
+const shade = (ink: string, bg: string) => {
+  const part = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  return `rgb(${[0, 1, 2].map((i) => Math.round(part(ink, i) * 0.46 + part(bg, i) * 0.54)).join(" ")})`;
+};
+
 interface Props {
   id: ChapterId;
   /** Scroll length in viewport heights. Leave out for a chapter that simply flows. */
@@ -16,7 +22,7 @@ interface Props {
  */
 export default function Chapter({ id, length, wall, children }: Props) {
   const c = chapter(id);
-  const style = { "--bg": c.bg, "--ink": c.ink, ...(length ? { height: `${length * 100}svh` } : {}) } as CSSProperties;
+  const style = { "--bg": c.bg, "--ink": c.ink, "--shade": shade(c.ink, c.bg), ...(length ? { height: `calc(var(--screen, 1svh) * ${length * 100})` } : {}) } as CSSProperties;
   return (
     <section id={c.anchor} data-chapter={id} className={`ch ch-${id} ${length ? "ch-pinned" : "ch-flow"} ${c.sheet ? "ch-sheet" : ""}`} data-length={length} style={style}>
       {wall && <div className="wall">{wall}</div>}

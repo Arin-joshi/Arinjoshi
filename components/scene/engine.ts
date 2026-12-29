@@ -7,6 +7,7 @@ import { createCoin, loadStudio, type Ghost } from "./coin";
 import { createCity } from "./city";
 import { createCard, slot } from "./card";
 import { createOrrery } from "./orrery";
+import { measureRoll, type Roll, type RollPose } from "./roll";
 
 const FOV = 28;
 const DISTANCE = 10;
@@ -27,6 +28,8 @@ interface Metric {
   pin: number;
   /** Portrait only: the gap between lettering and text, as world-space centre and height. */
   gap: { y: number; h: number };
+  /** Face only: the height of the pattern's centre. */
+  rose: number;
 }
 
 const pose = (): Pose => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), s: 1, gold: 0, wall: 0 });
@@ -64,7 +67,7 @@ const FEEL: Record<ChapterId, Feel> = {
   laavo: { flips: 1, arc: 3.4, bounce: 0.9, alive: 0.75, key: 2.4, tint: "#fff3de" },
   gyaniastro: { flips: 1, arc: 3.2, bounce: 0.9, alive: 0.4, key: 0.35, tint: "#b9b4ff" },
   games: { flips: 1, arc: 2.6, bounce: 1.1, alive: 0.8, key: 2.6, tint: "#e8eeff" },
-  work: { flips: 0, arc: 0, bounce: 0.3, alive: 0, key: 2.4, tint: "#ffffff" },
+  work: { flips: 1, arc: 1, bounce: 0.1, alive: 0, key: 3.3, tint: "#fff4e4" },
   skills: { flips: 0, arc: 0, bounce: 0.9, alive: 0, key: 2.4, tint: "#eef4ff" },
   contact: { flips: 2, arc: 0.6, bounce: 0.6, alive: 0, key: 2.6, tint: "#fff1e2" },
 };
@@ -75,6 +78,8 @@ const IDENTITY = new THREE.Quaternion();
 
 /** Hands the main thread back for a moment, so scrolling and typing keep working during loading. */
 const pause = () => new Promise<void>((done) => setTimeout(done));
+/** Seconds the planets take to reach a newly chosen day. */
+const TRAVEL = 2.4;
 /** Waits for a gap between frames, for work that must not disturb the animation. */
 const idle = () => new Promise<void>((done) => ("requestIdleCallback" in window ? requestIdleCallback(() => done(), { timeout: 100 }) : setTimeout(done, 16)));
 
@@ -88,7 +93,16 @@ export async function createEngine(canvas: HTMLCanvasElement) {
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  let ratio = Math.min(devicePixelRatio, light ? 1.75 : 2);
+  /**
+   * Drawn pixels per CSS pixel. Phones get up to 2.5 and ordinary monitors at least 1.5, so edges
+   * and engraving stay crisp. The total is capped, because a wall-sized screen has far more of them.
+   */
+  const density = () => {
+    const wanted = Math.min(Math.max(devicePixelRatio, 1.5), light ? 2.5 : 2);
+    return Math.max(1, Math.min(wanted, Math.sqrt((light ? 4.5e6 : 9e6) / Math.max(1, vw * vh))));
+  };
+  /** What this device has shown it can keep up with. */
+  let cap = 4;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 40);
@@ -172,7 +186,15 @@ export async function createEngine(canvas: HTMLCanvasElement) {
   const lean = { x: 0, v: 0 };
   /** The visitor's hand: rotation and height added on top of the scripted flight. */
   const hand = { q: new THREE.Quaternion(), spin: new THREE.Vector3(), held: false, lift: 0, rising: 0 };
-  const track = { x0: 0, x1: 0, y: 0, position: 0 };
+
+  /** The coin's way over the headings of "Client work". */
+  let roll: Roll | null = null;
+  const rolling: RollPose = { x: 0, y: 0, roll: 0, yaw: 0, lift: 0, knocks: 0, gone: 0 };
+  let knocks = 0;
+  let knockedAt = 0;
+
+  /** Middle and height of that space, in page pixels. */
+  const table = { y: 0, h: 1 };
 
   function measure() {
     // A late resize can arrive just after the page has been left.
@@ -191,11 +213,20 @@ export async function createEngine(canvas: HTMLCanvasElement) {
         gap.y = (0.5 - (from + to) / 2 / vh) * VH;
         gap.h = Math.max(0.6, ((to - from) / vh) * VH);
       }
-      return { id: c.id, top: rect.top + scrollY, height: rect.height, pin: pinned?.offsetHeight ?? innerHeight, gap };
+      const pattern = el.querySelector<HTMLElement>(".guilloche");
+      const rose = pattern ? (0.5 - (pattern.offsetTop + pattern.offsetHeight / 2) / vh) * VH : 0;
+      return { id: c.id, top: rect.top + scrollY, height: rect.height, pin: pinned?.offsetHeight ?? innerHeight, gap, rose };
     });
+    // The free space in Contact where the coin comes to rest.
+    const under = document.querySelector(portrait ? ".ch-contact .landing" : ".ch-contact .lead")?.getBoundingClientRect();
+    const form = document.querySelector(".ch-contact form")?.getBoundingClientRect();
+    if (under && form) {
+      const top = portrait ? under.top : under.bottom;
+      const bottom = portrait ? under.bottom : form.bottom;
+      Object.assign(table, { y: (top + bottom) / 2 + scrollY, h: bottom - top });
+    }
     labelWidths = stage.vendorLabels.map((l) => l?.offsetWidth ?? 0);
-    const line = document.querySelector("[data-timeline]")?.getBoundingClientRect();
-    if (line) Object.assign(track, { x0: line.left, x1: line.right, y: line.top });
+    roll = stage.reduced ? null : measureRoll(document.getElementById(CHAPTERS[index("work")].anchor)!, vh, portrait ? vw * 0.085 : Math.min(vh * 0.085, vw * 0.042));
   }
 
   function resize() {
@@ -203,7 +234,7 @@ export async function createEngine(canvas: HTMLCanvasElement) {
     vh = canvas.clientHeight;
     camera.aspect = vw / vh;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(ratio);
+    renderer.setPixelRatio(Math.min(density(), cap));
     renderer.setSize(vw, vh, false);
     VW = VH * camera.aspect;
     portrait = camera.aspect < 0.85;
@@ -280,13 +311,22 @@ export async function createEngine(canvas: HTMLCanvasElement) {
     va.z = need * side;
     out.p.copy(card.group.localToWorld(va));
   }
-  function placeOrrery(y: number) {
+  function placeOrrery(y: number, time: number) {
     const { gap } = metrics[index("gyaniastro")];
     // Phones see the disc from lower down, so it fits the wide, short gap.
     const pitch = portrait ? Math.asin(Math.min(0.8, Math.max(0.4, gap.h / (VW * 0.98)))) : 0.86;
-    orrery.group.position.set(portrait ? 0 : VW * 0.21, (portrait ? gap.y : 0) + y, 0);
-    orrery.group.scale.setScalar(portrait ? (VW * 0.98) / 4.64 : Math.min((VH * 0.98) / 4.64, (VW * 0.56) / 4.64));
-    turn(orrery.group.quaternion, pitch, 0, portrait ? 0.05 : 0.12);
+    // The near side looks larger, so the disc sits a little high and keeps clear of the text.
+    const size = portrait ? Math.min(VW * 0.98, (gap.h * 0.9) / Math.sin(pitch)) : Math.min(VH * 0.94, VW * 0.515);
+    orrery.group.position.set(portrait ? 0 : VW * 0.21, (portrait ? gap.y + gap.h * 0.03 : 0) + y, 0);
+    orrery.group.scale.setScalar(size / 4.64);
+    // It floats: two slow swings that never line up, and a slight lean towards the pointer.
+    const swing = stage.reduced ? 0 : 1;
+    turn(
+      orrery.group.quaternion,
+      pitch + swing * Math.sin(time * 0.31) * 0.035 - stage.pointer.y * 0.04,
+      swing * Math.sin(time * 0.23) * 0.07 + stage.pointer.x * 0.06,
+      (portrait ? 0.05 : 0.12) + swing * Math.sin(time * 0.19 + 1) * 0.02
+    );
     orrery.group.updateMatrixWorld();
   }
 
@@ -310,7 +350,9 @@ export async function createEngine(canvas: HTMLCanvasElement) {
         // The other side of the coin carries the portrait.
         const { gap } = m;
         out.s = portrait ? Math.min(VW * 0.42, gap.h * 0.5) : Math.min(VH * (vh < 560 ? 0.33 : 0.375), VW * 0.21);
-        out.p.set(portrait ? 0 : VW * 0.225, portrait ? gap.y : 0, 0);
+        // On phones it sits in the middle of the pattern, as far as the text leaves room for that.
+        const room = Math.max(0, gap.h / 2 - out.s);
+        out.p.set(portrait ? 0 : VW * 0.225, portrait ? Math.min(gap.y + room, Math.max(gap.y - room, m.rose)) : 0, 0);
         turn(out.q, Math.PI - 0.1 + p * 0.16 - stage.pointer.y * 0.1, -0.5 + p * 0.72 + stage.pointer.x * 0.16, 0.03);
         out.gold = 0;
         out.wall = portrait ? 0.16 : 0.36;
@@ -364,7 +406,7 @@ export async function createEngine(canvas: HTMLCanvasElement) {
         const t = clamp01((time - at) / TOSS);
         const flying = 4 * t * (1 - t);
         const landed = Math.max(0, time - at - TOSS);
-        const rest = portrait ? gap.y - gap.h * 0.16 : -VH * 0.1;
+        const rest = portrait ? gap.y - gap.h * 0.1 : -VH * 0.1;
         out.s = portrait ? Math.min(VW * 0.24, gap.h * 0.3) : VH * 0.2;
         out.p.set(portrait ? 0 : VW * 0.2, rest + flying * (portrait ? gap.h * 0.42 : VH * 0.36) + pinned(m), flying * 1.7);
         const start = from === "heads" ? 0 : Math.PI;
@@ -378,14 +420,25 @@ export async function createEngine(canvas: HTMLCanvasElement) {
         break;
       }
       case "work": {
-        // The coin becomes the playhead, rolling along the timeline.
-        const r = portrait ? 11 : 15;
-        const x = lerp(track.x0, track.x1, track.position);
-        out.p.set((x / vw - 0.5) * VW, (0.5 - (track.y - r) / vh) * VH, 0);
-        out.s = (r / vh) * VH;
-        turn(out.q, 0, 0.35, 0);
-        out.q.multiply(qb.setFromAxisAngle(Z, -x / r));
         out.gold = out.wall = 0;
+        if (!roll) {
+          // Without motion the coin waits below the screen.
+          out.s = VH * 0.09;
+          out.p.set(portrait ? 0 : VW * 0.2, -VH * 0.68, 0);
+          turn(out.q, 0.6, 0.35, 0);
+          break;
+        }
+        // A sudden stop lets it roll on a touch and rock back.
+        const at = roll.at(trailing + lean.x * vh * 0.011, rolling);
+        const unit = VH / vh;
+        const fall = at.gone * at.gone;
+        out.s = roll.radius * unit;
+        out.p.set(lerp((at.x - vw / 2) * unit, portrait ? 0 : VW * 0.2, fall), lerp((vh / 2 - at.y + stage.scroll) * unit, -VH * 0.68, fall), at.lift * 0.9);
+        // Closer to the viewer, but still over the same spot of the page.
+        out.p.x *= 1 - out.p.z / DISTANCE;
+        out.p.y *= 1 - out.p.z / DISTANCE;
+        turn(out.q, -0.14, at.yaw, -at.roll - at.gone * 5);
+        out.wall = 0.22 * (1 - at.gone);
         break;
       }
       case "skills": {
@@ -398,20 +451,20 @@ export async function createEngine(canvas: HTMLCanvasElement) {
         break;
       }
       case "contact":
-        contactPose(m, time, out);
+        contactPose(time, out);
         break;
     }
   }
 
   const PITCH = -0.74;
-  function contactPose(m: Metric, time: number, out: Pose) {
-    const base = flowing(m);
+  function contactPose(time: number, out: Pose) {
     const u = settle;
     const tilt = 1.25 * Math.pow(1 - u, 0.62);
     const spin = TAU * 5.5 * (1 - Math.pow(1 - u, 0.55));
-    out.s = portrait ? VW * 0.25 : Math.min(VH * 0.2, VW * 0.13);
+    out.s = Math.min(portrait ? VW * 0.25 : Math.min(VH * 0.2, VW * 0.13), (table.h / vh) * VH * 0.44);
     const x = portrait ? 0 : -VW * 0.27;
-    const y = VH * (portrait ? 0.02 : -0.17) + base;
+    // While it still spins it stands up, so it needs twice as much room above as below.
+    const y = (0.5 - (table.y - stage.scroll) / vh) * VH - out.s * 0.33;
     qa.setFromAxisAngle(X, PITCH);
     // The disc stands on its edge, so the centre rises with the tilt.
     va.set(0, 0, (Math.sin(tilt) + 0.085) * out.s).applyQuaternion(qa);
@@ -486,6 +539,9 @@ export async function createEngine(canvas: HTMLCanvasElement) {
   }
 
   let slow = 0;
+  let spent = 0;
+  let before: { spent: number; ratio: number } | null = null;
+  let judged = false;
   let frames = 0;
 
   function update(time: number, dt: number) {
@@ -507,14 +563,7 @@ export async function createEngine(canvas: HTMLCanvasElement) {
     const p = progress(metrics[i], trailing);
     const next = metrics[i + 1];
 
-    // Overall time through the flip, used by the timeline playhead. Follows the real scroll.
     const real = locate(y);
-    const after = metrics[real.n + 1];
-    const ms = after
-      ? lerp(CHAPTERS[real.n].ms, CHAPTERS[real.n + 1].ms, clamp01((y - metrics[real.n].top) / (after.top - metrics[real.n].top)))
-      : 100;
-    track.position = ms / 100;
-
     const visible = real.e > 0.5 ? real.n + 1 : real.n;
     if (visible !== current) {
       current = visible;
@@ -574,13 +623,18 @@ export async function createEngine(canvas: HTMLCanvasElement) {
     if (orreryOn) {
       const m = metrics[index("gyaniastro")];
       night = smooth(1 - clamp01(Math.abs(pinned(m)) / VH));
-      placeOrrery(pinned(m));
+      placeOrrery(pinned(m), time);
       if (stage.jd !== toJd) {
         fromJd = shownJd || stage.jd - 420;
         toJd = stage.jd;
         jdAt = time;
       }
-      shownJd = stage.reduced ? toJd : lerp(fromJd, toJd, smooth(clamp01((time - jdAt) / 2.2)));
+      // The planets travel to the chosen day and rest there a moment. Then time flows on, three
+      // days every second, so each one keeps moving at its own true speed.
+      const since = time - jdAt;
+      if (stage.reduced) shownJd = toJd;
+      else if (since < TRAVEL) shownJd = lerp(fromJd, toJd, smooth(since / TRAVEL));
+      else shownJd += dt * 3 * smooth(span(since, TRAVEL + 0.7, TRAVEL + 2.6));
       orrery.update(shownJd, stage.reduced ? 0 : time);
     }
     orrery.light(night);
@@ -589,27 +643,51 @@ export async function createEngine(canvas: HTMLCanvasElement) {
     const there = next ? FEEL[CHAPTERS[i + 1].id] : here;
     chapterPose(i, p, time, a);
     let wallShadow = a.wall;
+    /** 0 to 1 as the wall behind the coin comes forward and becomes the page it rolls on. */
+    let page = CHAPTERS[i].id === "work" ? 1 : 0;
     let alive = here.alive;
     if (next && e > 0) {
       chapterPose(i + 1, 0, time, b);
       const id = CHAPTERS[i + 1].id;
       // Mostly eased, but with some constant speed left in, so it never hangs at either end.
-      const t = id === "skills" ? Math.pow(smooth(e), 1.8) : lerp(e, smooth(e), 0.65);
+      // It has to be on the first heading by the time that one is ready to be rolled over.
+      const arrival = id === "work" && roll ? clamp01((roll.start + vh - next.top) / vh) || 1 : 1;
+      const along = clamp01(e / arrival);
+      const t = id === "skills" ? Math.pow(smooth(e), 1.8) : lerp(along, smooth(along), 0.65);
       const swing = 4 * t * (1 - t);
       a.p.lerp(b.p, t);
-      a.p.z += there.arc * swing;
+      // Without motion the coin only leaves the screen here.
+      const tossed = id !== "work" || roll;
+      if (tossed) a.p.z += there.arc * swing;
       // Climb away from the rooftops before crossing them.
       if (CHAPTERS[i].id === "paassly") a.p.add(va.set(0, 1.1 * swing, 0).applyQuaternion(city.group.quaternion));
       // Interpolating the log of the size keeps the playhead-to-macro zoom even.
       a.s = Math.exp(lerp(Math.log(a.s), Math.log(b.s), t));
       turnTowards(a.q, b.q, t, i);
-      a.q.multiply(qb.setFromAxisAngle(X, there.flips * TAU * t));
+      if (tossed) a.q.multiply(qb.setFromAxisAngle(X, there.flips * TAU * t));
       a.gold = lerp(a.gold, b.gold, t);
       wallShadow = lerp(a.wall, b.wall, t);
       alive = lerp(alive, there.alive, t);
       if (id === "contact") a.p.y += VH * 1.1 * swing * 0.25;
+      if (id === "work") {
+        if (tossed) a.p.y += VH * 0.12 * swing;
+        page = t;
+      }
+      if (id === "skills") page = 1 - t;
     }
     if (e === 0) way.chapter = -1;
+    if (roll && (CHAPTERS[i].id === "work" || CHAPTERS[i + 1]?.id === "work")) {
+      const change = rolling.knocks - knocks;
+      // Only in the direction of the scroll: the little rock back after a stop is not a new knock.
+      if (change && trailing !== before && change > 0 === trailing > before) {
+        // On the way up a landing becomes a take-off, which is silent. The wall is hit both ways.
+        if ((change === 1 || (change === -1 && knocks % 2 === 0)) && time - knockedAt > 0.12) {
+          land(0.16);
+          knockedAt = time;
+        }
+        knocks = rolling.knocks;
+      }
+    }
     if (alive > 0) {
       a.q.multiply(qb.setFromAxisAngle(X, lean.x * alive));
       if (!stage.reduced) a.q.premultiply(qb.setFromEuler(euler.set(Math.sin(time * 0.9) * 0.075 * alive, Math.cos(time * 0.71) * 0.1 * alive, 0)));
@@ -644,6 +722,7 @@ export async function createEngine(canvas: HTMLCanvasElement) {
     coin.mesh.scale.setScalar(a.s);
     coin.setGold(a.gold);
     wallMaterial.opacity = wallShadow;
+    wall.position.z = lerp(-1.35, Math.min(0, a.p.z) - a.s * 0.7, page);
     floorMaterial.opacity = i === metrics.length - 1 || CHAPTERS[i + 1]?.id === "contact" ? 0.34 * span(arriving, 0.6, 1) : 0;
     floor.visible = floorMaterial.opacity > 0.01;
     wall.visible = wallMaterial.opacity > 0.01;
@@ -707,29 +786,51 @@ export async function createEngine(canvas: HTMLCanvasElement) {
       renderer.render(scene, camera);
     }
     renderer.clear();
-    trailing = stage.scroll;
-    born = performance.now() / 1000;
   }
 
-  /** Gets the other models ready in the background, so none of them freezes the page when it first appears. */
-  async function prepareRest() {
+  /** Throws the coin in, after this many seconds. */
+  function enter(delay: number) {
+    trailing = stage.scroll;
+    born = performance.now() / 1000 + delay;
+  }
+
+  let prepared = false;
+  /**
+   * Gets the other models ready, so none of them freezes the page when it first appears. Normally
+   * between frames in the background; in a hurry, when a loading screen covers the page, at once.
+   */
+  async function prepareRest(hurry: boolean) {
+    if (prepared) return;
+    prepared = true;
     const parts = [
       { show: [trail, ...exposures.map((x) => x.mesh)], pose: () => exposures.forEach((x) => (x.opacity.value = 0.3)) },
       { show: [city.group], pose: () => city.update(1, "all", 1, 0) },
       { show: [card.group], pose: () => card.update(STAMP_GOAL, 0.2), reset: () => card.update(0, -1) },
       { show: [orrery.group, orrery.sky], pose: () => (orrery.light(1), orrery.update(2451545, 0)) },
     ];
+    const compile = (part: (typeof parts)[number]) => Promise.all(part.show.filter((o) => o.parent === scene).map((o) => renderer.compileAsync(o, camera, scene)));
+    // The graphics card can work on all shaders at once while the textures are being painted here.
+    const early = hurry ? parts.map(compile) : [];
+    let breath = performance.now();
     for (const paint of orrery.jobs) {
-      await idle();
+      if (!hurry) await idle();
+      else if (performance.now() - breath > 24) {
+        await pause();
+        breath = performance.now();
+      }
       if (disposed) return;
       paint();
     }
-    for (const part of parts) {
-      await Promise.all(part.show.filter((o) => o.parent === scene).map((o) => renderer.compileAsync(o, camera, scene)));
+    for (const [i, part] of parts.entries()) {
+      await (early[i] ?? compile(part));
       if (disposed) return;
       waiting.push(part);
-      await idle();
+      if (hurry) {
+        firstDraw();
+        await pause();
+      } else await idle();
     }
+    if (hurry) renderer.clear();
   }
 
   function firstDraw() {
@@ -752,19 +853,32 @@ export async function createEngine(canvas: HTMLCanvasElement) {
     renderer.render(scene, camera);
     blank = !draw;
 
-    // Step the resolution down if this device cannot keep up.
-    if (time - born > 4) {
+    // Step the sharpness down if this device cannot keep up.
+    if (time - born > 4 && !judged) {
       frames++;
+      spent += dt;
       if (dt > 0.022) slow++;
       if (frames === 90) {
-        if (slow > 40 && ratio > 1) {
-          ratio = Math.max(1, ratio - 0.35);
-          renderer.setPixelRatio(ratio);
-          renderer.setSize(vw, vh, false);
+        const now = renderer.getPixelRatio();
+        if (slow <= 40) before = null;
+        else if (now > 1) {
+          before ??= { spent, ratio: now };
+          sharpen(Math.max(1, now - 0.4));
+        } else {
+          // Even the fewest pixels made it no faster, as on a phone saving its battery. Then give them all back.
+          if (before && spent > before.spent * 0.9) sharpen(before.ratio);
+          judged = true;
         }
-        frames = slow = 0;
+        frames = slow = spent = 0;
       }
     }
+  }
+  function sharpen(ratio: number) {
+    cap = ratio;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(vw, vh, false);
+    // A new size starts empty, so draw again before anyone sees it.
+    renderer.render(scene, camera);
   }
 
   resize();
@@ -772,6 +886,7 @@ export async function createEngine(canvas: HTMLCanvasElement) {
   return {
     prepare,
     prepareRest,
+    enter,
     frame,
     resize,
     measure,

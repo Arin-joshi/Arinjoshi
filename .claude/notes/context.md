@@ -9,3 +9,17 @@ Concept: the page is one coin flip in slow motion, scroll = 0 to 100 ms. 10 chap
 - `next.config.mjs`: pages always revalidate, `_next/static` left to Next (kept for good).
 - ResumePaperSheet.tsx is unused since the resume page became PDF only.
 - No lint script, no tests.
+- Sizes: everything is in rem and `html { font-size }` in globals.css fits the design to the screen (phones 80–100%, big monitors up to 150%). `lib/screen.ts` holds `--screen` so phone address bars do not resize sections.
+- 3D sharpness: `density()` in engine.ts sets pixels per CSS pixel (phones ≤2.5, desktops 1.5–2, total capped). It steps down on slow devices and returns to full if fewer pixels did not help.
+- Gyani Astro: planets travel to the chosen date, then time flows on at 3 days per second (the table keeps the chosen date). Reduced motion = still.
+- Contact coin rests in the free space measured in `measure()` (`table`), not at a fixed height.
+- Tests: puppeteer `screenshot({clip})` freezes the canvas; pass `captureBeyondViewport: false`.
+- Loading screen: `Loader.tsx` in the layout covers every page on the first visit (plain HTML/CSS, gives up after 14 s in CSS). Home waits for READY/FALLBACK from Stage, other pages for their pictures and fonts. `lib/loading.ts` counts; `CoinWait.tsx` holds the coin's place in the intro when there is no cover. `public/work/rim.webp` = photo of the coin's rim.
+- While covered, `prepareRest(true)` finishes all 3D models at full speed. The cover is 0.3% see-through on purpose, otherwise Chrome skips the WarmUp samples behind it.
+- Never put color-mix() in a gradient on `.ltr` letters: Chrome compiles a heavy extra program in mid-scroll (0.3 s freeze). `--shade` in Chapter.tsx holds the mixed colour.
+- Smoothness numbers are worse on battery (60 Hz, slower compiles). Compare only runs in the same power state.
+- The bottom ms bar (timecode/timeline) was removed for good on the owner's request (2026-12-29).
+- Loader smoothness: the ring is CSS `fill-*` animations, JS only steers their speed (`lib/loading.ts`). On a first visit Chrome compiles drawing code for ~1 s and nothing can move, so the coin stands still until frames are calm. `scene/rehearse.ts` warms up canvas 2D in that moment. Don't paint textures with `willReadFrequently` (30x slower).
+- "Client work" coin (2026-12-29, owner's drawing): `scene/roll.ts` measures the real letters (cancelling their entrance animations) and builds a path by scroll position: roll without slipping, dips, steps, falls, wall knock, next heading. `engine.ts` case "work" turns page pixels into the scene. LAND/LEAVE = where on screen it lands/leaves. Low `bounce` in FEEL.work, or the gold turns milky.
+- Phones, Face Value: the coin is centred on the `.guilloche` pattern (`Metric.rose`), not between title and text.
+- About page (`app/about-arin-joshi/`, redone 2026-12-29): static on purpose, own CSS module, own plain-English text (first person; the questions say "Arin", no pronoun). `UPDATED` in page.tsx and lastmod in `public/sitemap.xml` belong together. Person JSON-LD shares the id `/#person` with layout.tsx. Main address stays arinjoshi.vercel.app (owner's answer), although portfolio.arinstechnology.in serves the same site.

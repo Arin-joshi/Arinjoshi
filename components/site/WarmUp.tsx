@@ -43,7 +43,11 @@ export default function WarmUp() {
     const header = document.querySelector<HTMLElement>("header.hud-top")!.cloneNode(true) as HTMLElement;
     header.querySelectorAll("a").forEach((a) => a.removeAttribute("href"));
     copies.current!.append(header);
-    const timer = window.setTimeout(() => header.style.setProperty("--ink", "#12161b"), 500);
+    const timer = window.setTimeout(() => {
+      header.style.setProperty("--ink", "#12161b");
+      // Redrawing part of a layer is also a case of its own, so the samples move over a little.
+      document.querySelectorAll<HTMLElement>(".warm > .btn").forEach((button) => (button.style.marginLeft = "1px"));
+    }, 500);
     return () => clearTimeout(timer);
   }, [on]);
   if (!on) return null;
@@ -72,7 +76,6 @@ export default function WarmUp() {
         {/* A plain colour: a real photo here would be measured as the page's largest picture. */}
         <img src="/work/plain.webp" alt="" width={900} height={900} />
       </div>
-      <div className="hud hud-bottom" data-flow="true" />
       <div className="hud hud-top" data-flow="true" />
       <span className="medal">
         <span className="medal-turn"><img src="/work/social/linkedin.webp" alt="" width={152} height={152} /></span>

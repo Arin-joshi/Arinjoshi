@@ -1,27 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import PageLink from "./PageLink";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CHAPTERS } from "@/lib/chapters";
 import { PERSONAL_INFO } from "@/constants";
 import { scrollToAnchor } from "@/lib/scroller";
-import { lerp, clamp01 } from "@/lib/motion";
-import { listenForTaps, play, restoreSound, setSound } from "@/lib/sound";
+import { listenForTaps, restoreSound, setSound } from "@/lib/sound";
 import { SocialCoins, SocialGlyphs } from "./Socials";
 import { useDialog } from "./useDialog";
 
 const FLOWING = new Set(["work", "skills", "contact"]);
 
-/** Name, menu, and the 0 to 100 ms timeline that doubles as navigation. */
+/** The header with name, links and sound, and the menu. */
 export default function Hud() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [sound, setPlaying] = useState(false);
   const topRef = useRef<HTMLElement>(null);
-  const bottomRef = useRef<HTMLElement>(null);
-  const codeRef = useRef<HTMLSpanElement>(null);
-  const fillRef = useRef<HTMLSpanElement>(null);
   const still = useReducedMotion();
   const closed = still ? { opacity: 0 } : { clipPath: "circle(0% at calc(100% - 60px) 32px)" };
   const panel = useDialog(open, () => setOpen(false));
@@ -48,13 +44,10 @@ export default function Hud() {
     const update = () => {
       if (!tops.length) return;
       const y = scrollY;
-      paint(topRef.current, at(y + 34));
-      paint(bottomRef.current, at(y + innerHeight - 34));
-      const i = at(y + 1);
-      const next = tops[i + 1];
-      const ms = next === undefined ? 100 : lerp(CHAPTERS[i].ms, CHAPTERS[i + 1].ms, clamp01((y - tops[i]) / (next - tops[i])));
-      if (codeRef.current) codeRef.current.textContent = String(Math.round(ms)).padStart(3, "0");
-      if (fillRef.current) fillRef.current.style.transform = `scaleX(${ms / 100})`;
+      const top = at(y + 34);
+      // The phone's own status bar takes the colour of the chapter below it.
+      if (topRef.current?.dataset.at !== String(top)) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", CHAPTERS[top].bg);
+      paint(topRef.current, top);
       setActive(at(y + innerHeight / 2));
     };
     const refresh = () => {
@@ -75,28 +68,6 @@ export default function Hud() {
     setPlaying(restoreSound());
     return listenForTaps();
   }, []);
-
-  // The marks near the pointer grow, so a hairline is easy to aim at.
-  const nearest = useRef(-1);
-  const swell = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const line = e.currentTarget.getBoundingClientRect();
-    let closest = 0;
-    let gap = Infinity;
-    e.currentTarget.querySelectorAll<HTMLElement>("a").forEach((mark, i) => {
-      const away = Math.abs(e.clientX - line.left - (CHAPTERS[i].ms / 100) * line.width);
-      mark.style.setProperty("--near", Math.exp(-((away / 90) ** 2)).toFixed(3));
-      if (away < gap) [gap, closest] = [away, i];
-    });
-    if (closest !== nearest.current && gap < 24) {
-      if (nearest.current >= 0) play("tick", { gain: 0.35, rate: 0.9 + CHAPTERS[closest].ms / 400 });
-      nearest.current = closest;
-    }
-  };
-  const relax = (e: PointerEvent<HTMLDivElement>) => {
-    nearest.current = -1;
-    e.currentTarget.querySelectorAll<HTMLElement>("a").forEach((mark) => mark.style.removeProperty("--near"));
-  };
 
   const go = (anchor: string) => {
     setOpen(false);
@@ -122,29 +93,6 @@ export default function Hud() {
           </button>
         </nav>
       </header>
-
-      <nav ref={bottomRef} className="hud hud-bottom" aria-label="Chapters">
-        <p className="timecode" aria-hidden="true">
-          <span ref={codeRef}>000</span> ms
-        </p>
-        <div className="timeline" data-timeline onPointerMove={swell} onPointerLeave={relax}>
-          <span ref={fillRef} className="timeline-fill" />
-          {CHAPTERS.map((c, i) => (
-            <a
-              key={c.id}
-              href={`#${c.anchor}`}
-              aria-label={c.label}
-              style={{ left: `${c.ms}%` }}
-              data-active={i === active}
-              data-end={i === CHAPTERS.length - 1}
-              aria-current={i === active ? "true" : undefined}
-              onClick={(e) => { e.preventDefault(); go(c.anchor); }}
-            >
-              <span>{c.label}</span>
-            </a>
-          ))}
-        </div>
-      </nav>
 
       <AnimatePresence>
         {open && (

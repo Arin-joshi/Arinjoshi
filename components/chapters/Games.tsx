@@ -96,10 +96,10 @@ export default function Games({ onOpen }: { onOpen: OpenProject }) {
         </p>
         <div className="console">
           <p className="console-line" aria-live="polite"><span key={message}>{message}</span></p>
-          <div className="actions" data-sounds>
+          <div className="actions calls" data-sounds>
             <button type="button" className="btn" disabled={busy} onClick={(e) => call("heads", e.timeStamp)}>Heads</button>
             <button type="button" className="btn" disabled={busy} onClick={(e) => call("tails", e.timeStamp)}>Tails</button>
-            {pot > 0 && !busy && <button type="button" className="btn btn-quiet" onClick={take}>Take {pot} points</button>}
+            {pot > 0 && !busy && <button type="button" className="btn btn-quiet take" onClick={take}>Take {pot}{pot < 10000 && " points"}</button>}
           </div>
           <dl className="readout">
             <div><dt>In the pot</dt><dd><Count value={pot} /></dd></div>

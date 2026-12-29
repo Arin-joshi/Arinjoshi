@@ -19,9 +19,14 @@
   </url>
   <url>
     <loc>https://arinjoshi.vercel.app/about-arin-joshi</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://arinjoshi.vercel.app/work/arin-coin.webp</image:loc>
+      <image:title>Arin Joshi, software engineer</image:title>
+      <image:caption>Portrait of Arin Joshi on a gold coin</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://arinjoshi.vercel.app/#about</loc>

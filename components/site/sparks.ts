@@ -26,7 +26,7 @@ export async function createSparks(host: HTMLElement) {
     backgroundAlpha: 0,
     antialias: false,
     autoDensity: true,
-    resolution: Math.min(devicePixelRatio, 1.5),
+    resolution: Math.min(Math.max(devicePixelRatio, 1.5), 2.5),
     preference: "webgl",
     autoStart: false,
   });

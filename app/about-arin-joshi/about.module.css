@@ -1,0 +1,360 @@
+/* The About page. Everything here stands still: no entrance effects, no scroll effects. */
+.about {
+  --round: clamp(1.4rem, 3vw, 2.75rem);
+  --rule: rgb(18 22 27 / 0.16);
+  overflow-x: clip;
+}
+.about h2,
+.title,
+.years,
+.product h3,
+.card b {
+  font-family: var(--font-display);
+  font-weight: 760;
+  font-stretch: 150%;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+.about h2 {
+  font-size: clamp(2rem, 4.4vw, 4.4rem);
+}
+.about h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.about p a,
+.tools a {
+  font-weight: 620;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+}
+
+/* ---------- Who ---------- */
+.hero {
+  position: relative;
+  padding: 0 var(--gut);
+  color: var(--paper);
+  background:
+    radial-gradient(44% 70% at 76% 56%, rgb(206 44 52 / 0.62), transparent 72%),
+    radial-gradient(60% 46% at 8% 0%, rgb(255 170 120 / 0.13), transparent 70%),
+    linear-gradient(180deg, #2b060d, #100205 92%);
+}
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+}
+.intro > div {
+  padding: clamp(1rem, 3vw, 2.5rem) 0 clamp(3rem, 6vw, 5.5rem);
+}
+.title {
+  margin-bottom: 1.75rem;
+  font-size: calc(var(--inner) / 11.6);
+  line-height: 0.88;
+}
+.intro p {
+  max-width: 32em;
+}
+.actions {
+  margin-top: 2rem;
+}
+/* The coin lies across the edge between the dark studio and the paper. */
+.coin {
+  align-self: end;
+  justify-self: center;
+  width: min(100%, 34rem);
+  height: auto;
+  margin-bottom: -4.5rem;
+  filter: drop-shadow(0 3rem 2.6rem rgb(8 1 3 / 0.55));
+}
+
+/* ---------- At a glance ---------- */
+.facts {
+  padding: clamp(3.5rem, 6vw, 5.5rem) var(--gut) 0;
+}
+.facts dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.25rem clamp(1.5rem, 4vw, 4rem);
+  padding-top: 5rem;
+}
+.facts dl > div {
+  border-top: 2px solid #12161b;
+  padding-top: 0.8rem;
+}
+.facts dt {
+  color: #555b62;
+}
+.facts dd {
+  font-size: 1.32rem;
+  font-weight: 660;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* ---------- The road ---------- */
+.part {
+  padding: clamp(4.5rem, 9vw, 8.5rem) var(--gut) 0;
+}
+.opening {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+.road li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 0.75rem clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+  padding: clamp(1.4rem, 2.4vw, 2.2rem) 0;
+  border-top: 1px solid var(--rule);
+}
+.years {
+  font-size: clamp(2.6rem, 6.3vw, 6.4rem);
+  line-height: 0.8;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(180deg, #12161b 30%, #7d848d 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.road li:last-child .years {
+  background-image: linear-gradient(180deg, #b6171f 30%, #5c0a12 100%);
+}
+.road p {
+  max-width: 34em;
+}
+
+/* ---------- Products ---------- */
+.products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 1.75rem);
+}
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  overflow: hidden;
+  padding: clamp(1.4rem, 2.6vw, 2.75rem);
+  border-radius: var(--round);
+  color: #fff6ea;
+}
+.wide {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+.product > div:not(.card) {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+.product h3 {
+  font-size: clamp(1.9rem, 3.4vw, 3.4rem);
+  font-weight: 760;
+  line-height: 0.95;
+}
+.product p {
+  max-width: 30em;
+}
+.about .made {
+  color: rgb(255 246 234 / 0.72);
+  font-size: 0.95em;
+}
+.product img {
+  width: 100%;
+  height: auto;
+  border-radius: clamp(0.7rem, 1.2vw, 1.1rem);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 2.4rem 3.4rem -1.6rem rgb(0 0 0 / 0.8);
+}
+/* A loyalty card, the way the 3D one on the home page looks. */
+.card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 1rem;
+  /* The same shape as the picture next to it. Its lettering is sized by its width (cqw). */
+  container-type: inline-size;
+  aspect-ratio: 16 / 10;
+  padding: 6% 7%;
+  border-radius: clamp(0.7rem, 1.2vw, 1.1rem);
+  color: #f2c572;
+  background: linear-gradient(135deg, #15604a, #0d3f31 60%, #0a3026);
+  box-shadow: inset 0 0 0 1px rgb(242 197 114 / 0.35), 0 2.4rem 3.4rem -1.6rem rgb(0 0 0 / 0.8);
+}
+.card b {
+  font-size: 8cqw;
+}
+.card span {
+  font-size: 4.2cqw;
+}
+.card ul {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.8rem 6%;
+}
+.card li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgb(242 197 114 / 0.6);
+  font-size: 4.4cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+.card li:nth-child(-n + 7) {
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: #23262b;
+  background: radial-gradient(circle closest-side, #d6d9de 0 58%, #6b4612 60%, #f3c874 66%, #b67d2a 92%, #7a4f16);
+  box-shadow: 0 0.35rem 0.6rem rgb(0 0 0 / 0.4);
+}
+.about .sub {
+  margin: clamp(2.5rem, 5vw, 4rem) 0 1rem;
+  font-size: 1.5rem;
+}
+.tools li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 0.15rem 2rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- Skills ---------- */
+.skills {
+  margin-top: clamp(4.5rem, 9vw, 8.5rem);
+  padding: clamp(3rem, 6vw, 6rem) var(--gut);
+  border-radius: var(--round);
+  color: #f0f1f3;
+}
+.skills dl {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+.skills dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  gap: 0.25rem 2rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid rgb(240 241 243 / 0.18);
+}
+.skills dt {
+  color: var(--gold);
+  font-weight: 640;
+}
+.skills dd {
+  font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+  line-height: 1.45;
+}
+
+/* ---------- Education and questions ---------- */
+.halves,
+.questions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(1.5rem, 5vw, 5rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+.halves li,
+.questions > div {
+  padding: 1.1rem 0 1.4rem;
+  border-top: 1px solid var(--rule);
+}
+.questions h3 {
+  margin-bottom: 0.4rem;
+}
+
+/* ---------- Contact ---------- */
+.end {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  margin-top: clamp(5rem, 10vw, 9rem);
+  padding: clamp(3rem, 6vw, 6rem) var(--gut) clamp(2rem, 4vw, 3.5rem);
+  border-radius: var(--round) var(--round) 0 0;
+  color: var(--paper);
+  background:
+    radial-gradient(44% 80% at 78% 50%, rgb(206 44 52 / 0.6), transparent 72%),
+    linear-gradient(180deg, #2b060d, #100205);
+}
+.end > div {
+  display: grid;
+  justify-items: start;
+  gap: 1.75rem;
+}
+.end img {
+  justify-self: center;
+  width: min(100%, 24rem);
+  height: auto;
+}
+.updated {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.6rem;
+  margin-top: 1.5rem;
+}
+.updated span {
+  color: rgb(246 238 232 / 0.7);
+}
+
+/* ---------- Phones and narrow windows ---------- */
+@media (max-width: 860px) {
+  .about h2,
+  .title,
+  .years,
+  .product h3,
+  .card b {
+    font-stretch: 112%;
+  }
+  .intro,
+  .wide,
+  .products,
+  .halves,
+  .questions,
+  .end {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro > div {
+    padding-bottom: 0;
+  }
+  .title {
+    font-size: calc(var(--inner) / 6.3);
+  }
+  .coin {
+    width: min(86%, 26rem);
+    margin: 2rem 0 -5rem;
+  }
+  .facts dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem 1.25rem;
+    padding-top: 4rem;
+  }
+  .facts dd {
+    font-size: 1.12rem;
+  }
+  .road li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .years {
+    font-size: 3.4rem;
+  }
+  .tools li,
+  .skills dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .end img {
+    display: none;
+  }
+}

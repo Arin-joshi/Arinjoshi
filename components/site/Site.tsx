@@ -10,6 +10,7 @@ import Lenis from "lenis";
 import { PROJECTS } from "@/constants";
 import type { Project } from "@/types";
 import { stage } from "@/lib/stage";
+import { holdScreen } from "@/lib/screen";
 import { scroller, scrollToAnchor } from "@/lib/scroller";
 import Stage from "../scene/Stage";
 import Backdrop from "./Backdrop";
@@ -56,6 +57,7 @@ export default function Site() {
 
   useGSAP(
     () => {
+      const release = holdScreen();
       const q = gsap.utils.selector(root);
       const pinned = q<HTMLElement>(".ch-pinned");
       /** One scrubbed timeline per pinned chapter, measured in screen heights. */
@@ -75,14 +77,15 @@ export default function Site() {
             return SplitText.create(parts, { type: "chars", charsClass: "ltr", aria: el.closest("h1") ? "none" : "auto" }).chars;
           });
           if (letters.length && section.id !== "about") tl.fromTo(letters, { yPercent: 115 }, { yPercent: 0, duration: 0.6, stagger: { amount: 0.2 }, ease: "power3.out" }, 0);
-          if (letters.length) tl.fromTo(letters, { yPercent: 0 }, { yPercent: -115, duration: 0.3, stagger: { amount: 0.12 }, ease: "power2.in", immediateRender: false }, total - 0.42);
-          // The text is gone before its chapter starts to move, so it never slides under the header.
-          if (copy.length) tl.fromTo(copy, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -44, duration: 0.26, ease: "power1.in", immediateRender: false }, total - 0.3);
+          if (letters.length) tl.fromTo(letters, { yPercent: 0 }, { yPercent: -115, duration: 0.12, stagger: { amount: 0.05 }, ease: "power2.in", immediateRender: false }, total - 0.17);
+          // The text goes just before its chapter starts to move, so it never slides under the
+          // header. Any earlier and a scroll that stops there shows an empty screen.
+          if (copy.length) tl.fromTo(copy, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -28, duration: 0.13, ease: "power1.in", immediateRender: false }, total - 0.13);
           tl.set({}, {}, total);
-          // Each line waits until it is clear of the timeline at the bottom, so the two never overlap.
+          // Each line waits until it is fully on the screen.
           const pin = section.querySelector<HTMLElement>(".pin")!;
           const room = (line: Element) => {
-            const free = innerHeight - document.querySelector<HTMLElement>(".hud-bottom")!.offsetHeight - (line.getBoundingClientRect().bottom - Number(gsap.getProperty(line, "y")) - pin.getBoundingClientRect().top);
+            const free = innerHeight - (line.getBoundingClientRect().bottom - Number(gsap.getProperty(line, "y")) - pin.getBoundingClientRect().top);
             return gsap.utils.clamp(0.5, 38, (free / innerHeight) * 100);
           };
           section.querySelectorAll(".copy").forEach((block) =>
@@ -119,7 +122,7 @@ export default function Site() {
       gsap.matchMedia().add("(prefers-reduced-motion: reduce)", () => {
         pinned.forEach((section) => {
           const { tl, total, copy } = film(section, true);
-          if (copy.length) tl.fromTo(copy, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.2, immediateRender: false }, total - 0.24);
+          if (copy.length) tl.fromTo(copy, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.13, immediateRender: false }, total - 0.13);
           tl.set({}, {}, total);
         });
       });
@@ -176,6 +179,7 @@ export default function Site() {
           removeEventListener("scroll", scrolled);
         };
       });
+      return release;
     },
     { scope: root }
   );
