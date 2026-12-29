@@ -6,12 +6,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { MotionConfig } from "framer-motion";
-import Lenis from "lenis";
 import { PROJECTS } from "@/constants";
 import type { Project } from "@/types";
 import { stage } from "@/lib/stage";
 import { holdScreen } from "@/lib/screen";
-import { scroller, scrollToAnchor } from "@/lib/scroller";
+import { LEAVE, scrollToAnchor, startScroller } from "@/lib/scroller";
 import Stage from "../scene/Stage";
 import Backdrop from "./Backdrop";
 import Hud from "./Hud";
@@ -41,17 +40,13 @@ export default function Site() {
   useEffect(() => {
     stage.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (stage.reduced) return;
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });
-    scroller.lenis = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
+    const { tick, stop } = startScroller();
     // Runs before the 3D frame, so text and scene always agree on the scroll position.
     gsap.ticker.add(tick, false, true);
     gsap.ticker.lagSmoothing(0);
     return () => {
       gsap.ticker.remove(tick);
-      lenis.destroy();
-      scroller.lenis = null;
+      stop();
     };
   }, []);
 
@@ -77,10 +72,10 @@ export default function Site() {
             return SplitText.create(parts, { type: "chars", charsClass: "ltr", aria: el.closest("h1") ? "none" : "auto" }).chars;
           });
           if (letters.length && section.id !== "about") tl.fromTo(letters, { yPercent: 115 }, { yPercent: 0, duration: 0.6, stagger: { amount: 0.2 }, ease: "power3.out" }, 0);
-          if (letters.length) tl.fromTo(letters, { yPercent: 0 }, { yPercent: -115, duration: 0.12, stagger: { amount: 0.05 }, ease: "power2.in", immediateRender: false }, total - 0.17);
+          if (letters.length) tl.fromTo(letters, { yPercent: 0 }, { yPercent: -115, duration: LEAVE - 0.08, stagger: { amount: 0.08 }, ease: "power2.in", immediateRender: false }, total - LEAVE);
           // The text goes just before its chapter starts to move, so it never slides under the
-          // header. Any earlier and a scroll that stops there shows an empty screen.
-          if (copy.length) tl.fromTo(copy, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -28, duration: 0.13, ease: "power1.in", immediateRender: false }, total - 0.13);
+          // header. A scroll that stops in between runs on to the next picture, see startScroller.
+          if (copy.length) tl.fromTo(copy, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -28, duration: LEAVE - 0.04, ease: "power1.in", immediateRender: false }, total - LEAVE + 0.04);
           tl.set({}, {}, total);
           // Each line waits until it is fully on the screen.
           const pin = section.querySelector<HTMLElement>(".pin")!;

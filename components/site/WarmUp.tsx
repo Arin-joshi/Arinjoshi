@@ -62,6 +62,7 @@ export default function WarmUp() {
           <span className="ltr">A</span>
         </div>
       ))}
+      <div className="warm-large ch ch-sheet ch-face"><div className="wall"><div className="warm-turn" /></div></div>
       <div className="ch-sheet"><span className="btn">A</span><span className="btn btn-quiet">A</span></div>
       <span className="btn">A</span>
       <span className="btn btn-quiet">A</span>

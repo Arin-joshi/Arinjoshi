@@ -21,7 +21,7 @@ export function spring(s: { x: number; v: number }, goal: number, stiffness: num
   }
 }
 
-const HOLD = 0.17;
+const HOLD = 0.14;
 
 /**
  * Career chapter: maps scroll progress to a position along the jobs (0, 1, 2),
@@ -36,4 +36,10 @@ export function careerTrack(p: number, jobs = 3): number {
     at += smooth(span(p, start, start + move));
   }
   return at;
+}
+
+/** The stretches of progress where the career chapter pauses, one for each job. */
+export function careerStops(jobs = 3): [number, number][] {
+  const move = (1 - HOLD * jobs) / (jobs - 1);
+  return Array.from({ length: jobs }, (_, j) => [j * (HOLD + move), j * (HOLD + move) + HOLD]);
 }

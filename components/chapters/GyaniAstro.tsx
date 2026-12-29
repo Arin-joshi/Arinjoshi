@@ -24,7 +24,7 @@ export default function GyaniAstro({ onOpen }: { onOpen: OpenProject }) {
   useEffect(() => show(iso(new Date())), []);
 
   return (
-    <Chapter id="gyaniastro" length={3} wall={<h2 className="word" data-letters>Gyani Astro</h2>}>
+    <Chapter id="gyaniastro" length={1.9} wall={<h2 className="word" data-letters>Gyani Astro</h2>}>
       <div className="copy copy-low">
         <p className="lead">
           Gyani Astro works out where the planets really were, in code, then draws your Vedic chart. AI only explains the

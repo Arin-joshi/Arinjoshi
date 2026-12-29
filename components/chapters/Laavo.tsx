@@ -47,7 +47,7 @@ export default function Laavo({ onOpen }: { onOpen: OpenProject }) {
   };
 
   return (
-    <Chapter id="laavo" length={3} wall={<h2 className="word word-low" data-letters>Laavo</h2>}>
+    <Chapter id="laavo" length={2.3} ready={0.52} wall={<h2 className="word word-low" data-letters>Laavo</h2>}>
       <div className="copy copy-high">
         <p className="lead">
           Paper loyalty cards get lost. Laavo puts the card behind a QR code at the counter: scan it, collect points in the

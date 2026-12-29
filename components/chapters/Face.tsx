@@ -7,7 +7,8 @@ export default function Face() {
   return (
     <Chapter
       id="face"
-      length={2.7}
+      length={2.25}
+      ready={0.56}
       wall={
         <>
           <div className="guilloche" aria-hidden="true" />

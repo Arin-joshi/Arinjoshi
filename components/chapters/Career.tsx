@@ -75,7 +75,7 @@ export default function Career() {
   return (
     <Chapter
       id="career"
-      length={5}
+      length={4.6}
       wall={
         <div className="fill" data-leave>
           <div ref={wall} className="track" aria-hidden="true">

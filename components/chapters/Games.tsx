@@ -87,7 +87,7 @@ export default function Games({ onOpen }: { onOpen: OpenProject }) {
   };
 
   return (
-    <Chapter id="games" length={2.4} wall={<h2 className="word" data-letters>Call it</h2>}>
+    <Chapter id="games" length={1.9} wall={<h2 className="word" data-letters>Call it</h2>}>
       <div ref={host} className="game" aria-hidden="true" />
       <div className="copy copy-game">
         <p className="lead">

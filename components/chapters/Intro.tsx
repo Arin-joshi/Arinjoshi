@@ -7,7 +7,7 @@ export default function Intro() {
   return (
     <Chapter
       id="intro"
-      length={2.1}
+      length={1.9}
       wall={
         <h1 className="name" aria-label="Arin Joshi, software engineer">
           <span data-letters>Arin</span>

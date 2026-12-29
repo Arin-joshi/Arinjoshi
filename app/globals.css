@@ -358,6 +358,17 @@ button:disabled {
   border-radius: 0;
   box-shadow: none;
 }
+/* A large layer at an angle inside rounded corners, like the pattern behind the portrait. */
+.warm-turn {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 900px;
+  height: 900px;
+  background: url("/work/plain.webp") center / contain no-repeat;
+  opacity: 0.62;
+  transform: rotate(7deg);
+  will-change: transform;
+}
 .warm .lit {
   inset: auto;
   opacity: 1;
@@ -886,6 +897,8 @@ html[data-hand="closed"] * {
   color: var(--soft);
   font-size: 0.95rem;
   display: none;
+  /* On its own layer, so fading it does not redraw the page behind it. */
+  will-change: opacity;
 }
 [data-gl="on"] .hint {
   display: block;

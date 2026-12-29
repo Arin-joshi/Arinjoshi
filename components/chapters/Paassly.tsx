@@ -21,7 +21,7 @@ export default function Paassly({ onOpen }: { onOpen: OpenProject }) {
     stage.vendor = k;
   };
   return (
-    <Chapter id="paassly" length={3.2} wall={<h2 className="word" data-letters>Paassly</h2>}>
+    <Chapter id="paassly" length={2.6} ready={0.64} wall={<h2 className="word" data-letters>Paassly</h2>}>
       <div className="copy copy-low">
         <p className="lead">
           Street vendors are missing from most maps. With Paassly, a chai stall goes live and people nearby can see it&apos;s
