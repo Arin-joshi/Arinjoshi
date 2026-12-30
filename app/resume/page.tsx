@@ -6,7 +6,7 @@ import { PERSONAL_INFO } from "@/constants";
 
 const { resume } = PERSONAL_INFO.socials;
 /** The pages of the PDF as pictures, for phones. Export them again whenever the PDF changes. */
-const PAGES = ["/work/resume-1.webp", "/work/resume-2.webp"];
+const PAGES = ["/work/resume-1.webp"];
 
 export default function ResumePreviewPage() {
   // Phones cannot show a PDF inside a page, so they get its pages as pictures. Those also fill
@@ -45,13 +45,13 @@ export default function ResumePreviewPage() {
         <h1 className="sr-only">Arin Joshi&apos;s resume</h1>
         {viewer ? (
           <div className="resume-frame" data-ready={ready}>
-            {PAGES.map((src) => <img key={src} src={src} alt="" width={1639} height={2122} />)}
+            {PAGES.map((src) => <img key={src} src={src} alt="" width={1654} height={2340} />)}
             <iframe src={`${resume}#toolbar=0&navpanes=0&view=FitH`} title="Arin Joshi's resume (PDF)" />
           </div>
         ) : (
           <a className="resume-pages" href={resume} aria-label="Open the resume PDF">
             {PAGES.map((src, i) => (
-              <img key={src} src={src} alt={`Resume, page ${i + 1} of ${PAGES.length}`} width={1639} height={2122} loading={i ? "lazy" : "eager"} />
+              <img key={src} src={src} alt={`Resume, page ${i + 1} of ${PAGES.length}`} width={1654} height={2340} loading={i ? "lazy" : "eager"} />
             ))}
           </a>
         )}

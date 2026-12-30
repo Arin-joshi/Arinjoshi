@@ -21,7 +21,7 @@ export const PERSONAL_INFO = {
     email: "mailto:thakararinjoshi@gmail.com",
     whatsapp: "https://wa.me/918290279001?text=Hi%20Arin,%20I%20reviewed%20your%20portfolio%20and%20products",
     phone: "tel:+918290279001",
-    resume: "/ArinJoshi.pdf"
+    resume: "/ArinResume.pdf"
   }
 };
 

@@ -2429,30 +2429,17 @@ html[data-chapter="paassly"] .vendors {
 .resume-body {
   padding: clamp(1rem, 3vw, 2.5rem) var(--gut) 4rem;
 }
-/* Both pages at full length, so the page scrolls as one. The browser draws its PDF viewer with a
+/* Full single-page view so the page scrolls as one. The browser draws its PDF viewer with a
    dark border, which is cut off here on every side. */
 .resume-frame {
   position: relative;
   overflow: hidden;
   max-width: 64rem;
-  /* Two Letter pages, and the fixed gap the viewer leaves between them. */
-  box-sizing: content-box;
-  aspect-ratio: 1 / 2.5894;
-  padding-bottom: 53px;
+  aspect-ratio: 1654 / 2340;
   margin: 0 auto;
   background: #fff;
   border-radius: 0.75rem;
   box-shadow: 0 0 0 1px rgb(18 24 34 / 0.08), 0 40px 80px -40px rgb(18 24 34 / 0.5);
-}
-/* The dark gap between the pages becomes the colour of the desk they lie on. */
-.resume-frame::after {
-  content: "";
-  position: absolute;
-  inset: calc(50% - 12px) -1px auto;
-  height: 20px;
-  background: #e3e7eb;
-  box-shadow: inset 0 1px rgb(18 24 34 / 0.1), inset 0 -1px rgb(18 24 34 / 0.1);
-  pointer-events: none;
 }
 .resume-frame iframe {
   position: absolute;
@@ -2473,9 +2460,6 @@ html[data-chapter="paassly"] .vendors {
   top: 0;
   width: 100%;
   height: auto;
-}
-.resume-frame img + img {
-  top: calc(50% + 8px);
 }
 .resume-pages {
   max-width: 64rem;
